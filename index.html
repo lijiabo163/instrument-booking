@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仪器预约登记 · 云端版</title>
+<style>
+:root{--bg:#f6f8f7;--fg:#1a3430;--muted:#71827d;--line:#dce8e3;--accent:#127763;--soft:#e9f5ef;--red:#ad3b47}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:10px;padding:10px 14px;color:var(--fg)}button:hover{filter:brightness(.97)}button:disabled{opacity:.55;cursor:wait}.primary{background:var(--accent);color:white;border-color:var(--accent)}input,select,textarea{width:100%;border:1px solid #cfdfd9;border-radius:10px;padding:11px;background:#fff;color:var(--fg);min-width:0}input:focus,select:focus,textarea:focus{outline:2px solid #94d4c0}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}.wrap{max-width:1150px;margin:auto;padding:24px 20px 60px}header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font-weight:750;font-size:19px;letter-spacing:.03em}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.14em}.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:9px 0 5px}h2{font-size:19px;margin:0 0 5px}.intro{padding:30px 0 25px}.intro p,.hint{color:var(--muted);margin:0}.eyebrow{font-size:11px;letter-spacing:.19em;color:var(--accent);font-weight:750}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 6px 24px #183d3208}.auth{max-width:440px;margin:35px auto}.auth .primary{width:100%;margin-top:18px}.link{border:0;color:var(--accent);padding:6px;background:none}.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.actions input{flex:1 1 170px}.actions select{flex:0 1 140px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:15px}.stat b{font-size:27px;display:block}.stat span,.sub{font-size:12px;color:var(--muted)}.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;min-width:640px;text-align:left}td,th{border-bottom:1px solid var(--line);padding:12px 8px;font-size:13px;vertical-align:top}th{color:var(--muted);font-size:12px;background:#f9fbfa}.pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:20px;padding:3px 9px;font-size:12px}.pill.off{background:#f0f1f1;color:#78837f}.danger{color:var(--red);border-color:#f0d8dc;font-size:12px;padding:6px 9px}.muted{color:var(--muted);font-size:12px}.msg{min-height:24px;margin:10px 0;color:var(--accent);font-size:13px;white-space:pre-wrap}.msg.error{color:var(--red)}.hide{display:none!important}.admin{margin-top:18px}.adminitem{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 0}.adminitem button{font-size:12px}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{padding:16px 13px 40px}.card{padding:17px}}@media(max-width:420px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:23px}.topright{justify-content:flex-end}}
+</style></head><body><div class="wrap">
+<header><div class="brand">⌁ 仪器预约登记<small>INSTRUMENT BOOKING · CLOUD</small></div><div class="topright"><span id="who">未登录</span><button id="logout" class="hide">退出登录</button></div></header>
+<div id="setup" class="card auth hide"><h2>首次配置</h2><p class="hint">请编辑 index.html 文件顶部的 SUPABASE_URL 和 SUPABASE_ANON_KEY 后重新发布。</p></div>
+<section id="auth" class="card auth hide"><div class="eyebrow">SECURE ACCESS</div><h2 id="authTitle">登录账号</h2><p class="hint">所有成员使用自己的邮箱和密码。注册后可能需要验证邮箱。</p>
+<form id="authForm"><div id="nameField" class="hide"><label for="displayName">姓名</label><input id="displayName" maxlength="80" autocomplete="name"></div>
+<label for="email">邮箱</label><input id="email" type="email" required autocomplete="email">
+<label for="password">密码</label><input id="password" type="password" required minlength="6" autocomplete="current-password">
+<button id="authSubmit" class="primary" type="submit">登录</button></form><button class="link" id="toggleAuth">没有账号？注册</button><div id="authMsg" class="msg" role="status"></div></section>
+<div id="app" class="hide">
+<section class="intro"><div class="eyebrow">LABORATORY · SCHEDULING</div><h1>每一次预约，都井然有序。</h1><p>云端共享仪器日程，实时更新所有成员的预约历史。</p></section>
+<section class="stats"><div class="stat"><span>全部记录</span><b id="total">0</b></div><div class="stat"><span>有效预约</span><b id="activeCount">0</b></div><div class="stat"><span>今日预约</span><b id="todayCount">0</b></div></section>
+<div class="grid"><div><section class="card"><h2>新建预约</h2><p class="sub">同一仪器同一时段只允许一个有效预约。</p><form id="bookingForm">
+<label for="instrument">选择仪器 *</label><select id="instrument" required></select>
+<label for="date">预约日期 *</label><input id="date" type="date" required>
+<div class="row"><div><label for="start">开始 *</label><input id="start" type="time" value="09:00" required></div><div><label for="end">结束 *</label><input id="end" type="time" value="10:00" required></div></div>
+<label for="note">备注</label><textarea id="note" rows="3" maxlength="500" placeholder="实验项目、样品信息（避免填写敏感数据）"></textarea>
+<button type="submit" class="primary" style="width:100%;margin-top:17px">确认预约</button></form><div id="bookingMsg" class="msg" role="status"></div></section>
+<section id="adminPanel" class="card admin hide"><h2>管理员 · 仪器管理</h2><p class="sub">仅管理员可以添加、启用或停用仪器。</p>
+<form id="instrumentForm"><label for="newInstrument">新仪器名称</label><input id="newInstrument" maxlength="100" required><label for="description">说明</label><input id="description" maxlength="500"><button class="primary" type="submit" style="margin-top:12px">添加仪器</button></form><div id="adminMsg" class="msg"></div><div id="instrumentList"></div></section>
+</div><section class="card"><h2>共享预约历史</h2><p class="sub">所有登录成员均可查看。取消操作会保留历史记录。</p>
+<div class="actions"><input id="search" placeholder="搜索仪器、预约人、备注" aria-label="搜索记录"><select id="filter" aria-label="筛选状态"><option value="all">全部记录</option><option value="active">有效预约</option><option value="cancelled">已取消</option></select><button id="refresh">刷新</button><button id="export">导出 CSV</button></div>
+<div class="tablebox"><table><thead><tr><th>仪器 / 预约人</th><th>日期</th><th>时间</th><th>状态</th><th>备注</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="muted">暂无记录。</p><div id="listMsg" class="msg" role="status"></div></section></div></div>
+<footer>仪器预约登记 · 数据保存在 Supabase · 请定期备份数据库与预约历史</footer></div>
+<script type="module">
+/* Replace only the following two values with Supabase Project URL and publishable/anon key.
+   Never put a service_role or secret key in this file. */
+const SUPABASE_URL = "https://gycruoingpjmoftwlupl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_GxGF5jr9ymWPzs8Htn3J4w_WHJ_DGVs";
+const $=id=>document.getElementById(id);
+const show=(id,yes)=>$(id).classList.toggle("hide",!yes);
+const say=(id,text,error=false)=>{$(id).textContent=text;$(id).className="msg"+(error?" error":"")};
+const localDate=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+$("date").value=localDate();
+let sb,user=null,profile=null,instruments=[],bookings=[],profiles=[],registerMode=false,channel=null,refreshTimer=null;
+if(SUPABASE_URL.includes("YOUR_")||SUPABASE_ANON_KEY.includes("YOUR_")){show("setup",true)}
+else{
+try{
+ const mod=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+ sb=mod.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>start(session?.user||null),0)});
+ const {data:{session}}=await sb.auth.getSession();await start(session?.user||null);
+}catch(e){show("setup",true);$("setup").querySelector("p").textContent="初始化失败：请检查网络、Supabase 配置和浏览器控制台。"+e.message}
+}
+function toggleRegister(v){registerMode=v;$("authTitle").textContent=v?"注册账号":"登录账号";$("authSubmit").textContent=v?"注册":"登录";$("toggleAuth").textContent=v?"已有账号？登录":"没有账号？注册";show("nameField",v);$("password").autocomplete=v?"new-password":"current-password";say("authMsg","")}
+$("toggleAuth").onclick=()=>toggleRegister(!registerMode);
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("authSubmit");btn.disabled=true;say("authMsg","正在处理…");
+ try{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(registerMode){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:$("displayName").value.trim()||email.split("@")[0]}}});if(error)throw error;say("authMsg",data.session?"注册成功，正在登录。":"注册请求已提交。若启用了邮箱验证，请打开验证邮件完成激活。")}
+ else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;say("authMsg","登录成功")}
+ }catch(err){say("authMsg",err.message,true)}finally{btn.disabled=false}
+};
+$("logout").onclick=async()=>{const {error}=await sb.auth.signOut();if(error)alert(error.message)};
+async function start(nextUser){
+ if(user?.id===nextUser?.id&&nextUser)return;
+ user=nextUser;profile=null;bookings=[];instruments=[];profiles=[];
+ if(channel){await sb.removeChannel(channel);channel=null}
+ if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}
+ show("auth",!user);show("app",!!user);show("logout",!!user);
+ $("who").textContent=user?.email||"未登录";
+ if(!user)return;
+ await loadAll();
+ // Realtime is best-effort; periodic refresh works without Realtime publication configuration.
+ channel=sb.channel("booking-updates").on("postgres_changes",{event:"*",schema:"public",table:"bookings"},()=>loadBookings()).on("postgres_changes",{event:"*",schema:"public",table:"instruments"},()=>loadAll()).subscribe();
+ refreshTimer=setInterval(()=>{if(!document.hidden)loadBookings()},30000);
+}
+async function loadAll(){
+ try{
+ const p=await sb.from("profiles").select("id,display_name,role");
+ const i=await sb.from("instruments").select("id,name,description,active").order("name");
+ if(p.error)throw p.error;if(i.error)throw i.error;
+ profiles=p.data||[];profile=profiles.find(x=>x.id===user.id)||null;instruments=i.data||[];
+ show("adminPanel",profile?.role==="admin");
+ renderInstruments();await loadBookings();
+ }catch(e){say("listMsg","加载失败："+e.message,true)}
+}
+async function loadBookings(){
+ if(!user)return;
+ try{
+ // Fetch all pages so the history is not silently truncated at Supabase's default 1000 rows.
+ const all=[];let offset=0;
+ while(true){const {data,error}=await sb.from("bookings").select("id,instrument_id,user_id,booking_date,start_time,end_time,note,status,created_at").order("booking_date",{ascending:false}).order("start_time",{ascending:false}).range(offset,offset+999);
+ if(error)throw error;all.push(...data);if(data.length<1000)break;offset+=1000;if(offset>100000)throw Error("记录超过 100000 条，请使用数据库导出备份")}
+ bookings=all;renderBookings();say("listMsg","更新于 "+new Date().toLocaleTimeString());
+ }catch(e){say("listMsg","刷新失败："+e.message,true)}
+}
+function renderInstruments(){
+ const select=$("instrument");select.replaceChildren();
+ for(const i of instruments.filter(x=>x.active)){const o=document.createElement("option");o.value=i.id;o.textContent=i.name;select.appendChild(o)}
+ if(!select.options.length){const o=document.createElement("option");o.textContent="暂无可用仪器，请联系管理员";o.value="";select.appendChild(o)}
+ const list=$("instrumentList");list.replaceChildren();
+ for(const i of instruments){const div=document.createElement("div");div.className="adminitem";const text=document.createElement("span");text.textContent=i.name+(i.active?" · 已启用":" · 已停用");const btn=document.createElement("button");btn.textContent=i.active?"停用":"启用";btn.onclick=async()=>{btn.disabled=true;const {error}=await sb.from("instruments").update({active:!i.active}).eq("id",i.id);if(error)say("adminMsg",error.message,true);else await loadAll();btn.disabled=false};div.append(text,btn);list.appendChild(div)}
+}
+$("instrumentForm").onsubmit=async e=>{e.preventDefault();const name=$("newInstrument").value.trim();if(!name)return;const {error}=await sb.from("instruments").insert({name,description:$("description").value.trim(),active:true});if(error)say("adminMsg",error.message,true);else{$("instrumentForm").reset();say("adminMsg","仪器已添加");await loadAll()}};
+$("bookingForm").onsubmit=async e=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;say("bookingMsg","正在提交…");
+ try{
+ const id=$("instrument").value,date=$("date").value,start=$("start").value,end=$("end").value;
+ if(!id||!date||!start||!end||start>=end)throw Error("请填写有效仪器、日期和时间，结束时间必须晚于开始时间");
+ const {error}=await sb.rpc("reserve_instrument",{p_instrument_id:id,p_date:date,p_start:start,p_end:end,p_note:$("note").value.trim()});
+ if(error)throw error;
+ $("note").value="";say("bookingMsg","预约成功，已保存至云端");await loadBookings();
+ }catch(err){say("bookingMsg",err.message.includes("BOOKING_CONFLICT")?"该仪器的预约时段与现有记录冲突，请调整时间。":err.message,true)}finally{btn.disabled=false}
+};
+const nameOf=id=>instruments.find(i=>i.id===id)?.name||"未知仪器";
+const personOf=id=>profiles.find(p=>p.id===id)?.display_name||"未知用户";
+function renderBookings(){
+ $("total").textContent=bookings.length;$("activeCount").textContent=bookings.filter(b=>b.status==="active").length;$("todayCount").textContent=bookings.filter(b=>b.booking_date===localDate()).length;
+ const q=$("search").value.trim().toLocaleLowerCase(),filter=$("filter").value;
+ const data=bookings.filter(b=>(filter==="all"||b.status===filter)&&[nameOf(b.instrument_id),personOf(b.user_id),b.note].join(" ").toLocaleLowerCase().includes(q));
+ const tbody=$("rows");tbody.replaceChildren();show("empty",!data.length);
+ for(const b of data){
+ const tr=document.createElement("tr");
+ const cell=v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);return td};
+ const first=cell(nameOf(b.instrument_id));const small=document.createElement("div");small.className="muted";small.textContent=personOf(b.user_id);first.appendChild(small);
+ cell(b.booking_date);cell(b.start_time.slice(0,5)+" – "+b.end_time.slice(0,5));
+ const st=document.createElement("td");const pill=document.createElement("span");pill.className="pill"+(b.status==="cancelled"?" off":"");pill.textContent=b.status==="active"?"有效":"已取消";st.appendChild(pill);tr.appendChild(st);
+ cell(b.note||"—");const op=document.createElement("td");
+ if(b.status==="active"&&(b.user_id===user.id||profile?.role==="admin")){
+ const btn=document.createElement("button");btn.className="danger";btn.textContent="取消";
+ btn.onclick=async()=>{if(!confirm("确定取消这条预约？历史记录会保留。"))return;btn.disabled=true;const {error}=await sb.rpc("cancel_booking",{p_booking_id:b.id});if(error){alert(error.message);btn.disabled=false}else await loadBookings()};op.appendChild(btn)
+ }else op.textContent="—";tr.appendChild(op);tbody.appendChild(tr)
+ }
+}
+$("search").oninput=renderBookings;$("filter").onchange=renderBookings;$("refresh").onclick=loadAll;
+$("export").onclick=()=>{
+ const cols=["仪器","预约人","日期","开始时间","结束时间","状态","备注","创建时间"];
+ const safe=v=>{let s=String(v??"");if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const data=bookings.map(b=>[nameOf(b.instrument_id),personOf(b.user_id),b.booking_date,b.start_time,b.end_time,b.status,b.note,b.created_at]);
+ const csv="\uFEFF"+[cols,...data].map(row=>row.map(safe).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="仪器预约历史-"+localDate()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
+</script></body></html>
